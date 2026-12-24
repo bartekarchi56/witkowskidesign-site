@@ -720,6 +720,8 @@
   .tree-photo { position: relative; z-index: 2; width: 336px; height: 448px; flex: none; align-self: center; overflow: hidden; border-radius: 2px; }
   .tree-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
   .card-body { margin: 12px 0 8px; }
+  .envelope { transition: filter 0.7s ease; }
+  .envelope:not(.is-open) { animation-delay: 0.9s; }
   .signature-brand br { display: none; }
   .card-title { font: 400 42px/1.2 Marcellus, Georgia, serif; font-style: normal; letter-spacing: 0; color: #751c2f; margin: 0 0 6px; }
   body.opened header { opacity: 0; }
@@ -735,7 +737,7 @@
     .signature-brand br { display: inline; }
     .pocket-clip { top: -565px; }
     .card { height: 620px; transform: translateY(364px) scale(0.98); padding: 21px 17px 15px; }
-    .envelope.is-open .card { transform: translateY(-230px) scale(1); }
+    .envelope.is-open .card { transform: translateY(-230px) scale(1); transition-timing-function: cubic-bezier(.25,.7,.2,1), ease, ease, linear; }
     .tree-photo { width: 264px; height: 352px; }
     .card-title { font-size: 31px; margin-bottom: 3px; }
     .card-body { margin: 8px 0 5px; padding: 0; }
@@ -949,8 +951,13 @@
     }
 
     // Open / Close Envelope State
+    let glide = null;
     function setEnvelopeState(open) {
+      const fromY = new DOMMatrix(getComputedStyle(envelope).transform).m42;
+      if (glide) glide.cancel();
       envelope.classList.toggle('is-open', open);
+      /* glide from where the envelope is now; a CSS transition cannot start from the idle animation */
+      if (envelope.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) glide = envelope.animate([{ transform: `translateY(${fromY}px)`, offset: 0 }, { transform: `translateY(${new DOMMatrix(getComputedStyle(envelope).transform).m42}px)` }], { duration: 900, easing: 'cubic-bezier(.45,.05,.2,1)' });
       document.body.classList.toggle('opened', open);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       envelope.setAttribute('aria-expanded', String(open));
