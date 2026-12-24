@@ -711,7 +711,7 @@
   .envelope:not(.is-open) { transform: translateY(var(--rest)); }
   @media (min-width: 601px) and (max-height: 1000px) { .scene { zoom: 0.9; } }
   @media (min-width: 601px) and (max-height: 820px) { .scene { zoom: 0.78; } }
-  .brand { font: 400 21px/1.2 Marcellus, Georgia, serif; letter-spacing: 0; text-transform: none; color: #f3e2bc; }
+  .brand { font: 400 28px/1.2 Marcellus, Georgia, serif; letter-spacing: 0; text-transform: none; color: #f3e2bc; }
   .subtitle { font: 400 14px/1.4 Marcellus, Georgia, serif; letter-spacing: 0; text-transform: none; color: #d3ded7; }
   .toggle-btn { font: 400 15px/1.2 Marcellus, Georgia, serif; letter-spacing: 0; text-transform: none; padding: 12px 24px; background: transparent; color: #f3e2bc; border-color: rgba(243, 226, 188, 0.5); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .toggle-btn:hover { background: rgba(243, 226, 188, 0.1); border-color: #f3e2bc; }
@@ -744,7 +744,7 @@
 <canvas id="particleCanvas" aria-hidden="true"></canvas>
 
 <header>
-  <p class="brand">Rodzina Witkowskich</p>
+  <p class="brand">Wesołych Świąt</p>
   <p class="subtitle" id="statusText">Kliknij pieczęć, aby otworzyć kartkę</p>
 </header>
 
@@ -949,7 +949,7 @@
 
       toggleBtn.textContent = open ? 'Zamknij kopertę' : 'Otwórz kartkę';
       statusText.textContent = open
-        ? 'Wesołych Świąt!'
+        ? ' '
         : 'Kliknij pieczęć, aby otworzyć kartkę';
 
       if (open) {
