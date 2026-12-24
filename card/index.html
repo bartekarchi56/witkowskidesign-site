@@ -1015,6 +1015,7 @@
 <button type="button" id="musicBtn" aria-pressed="false" aria-label="Turn music on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
 <style>
   #musicBtn { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 999; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(229,198,135,.6); background: #14352a; color: #f0dcae; cursor: pointer; }
+  #musicBtn[hidden] { display: none; }
   #musicBtn:focus-visible { outline: 2px solid #f0dcae; outline-offset: 3px; }
   #musicBtn[aria-pressed="true"] .off { display: none; }
   @media (max-width: 600px) { body.opened #musicBtn { position: absolute; top: 577px; bottom: auto; right: 36px; background: none; border-color: transparent; color: #751c2f; } body.opened #musicBtn:focus-visible { outline-color: #751c2f; } }
@@ -1023,17 +1024,21 @@
 (function () {
   /* Browsers allow sound only after a tap, so: try at once, otherwise start with the first tap anywhere. */
   var a = document.getElementById('music'), b = document.getElementById('musicBtn'), wanted = true, ev = ['click', 'touchend', 'keydown'];
-  a.volume = 0.6;
+  a.volume = 1; b.hidden = true;  /* no 'muted' icon before the music has started */
   function show() { var on = !a.paused; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); }
   function play() { var p = a.play(); if (p) p.catch(function () {}); }
   function first(e) { if (b.contains(e.target)) return; if (wanted && a.paused) play(); }
+  /* the first tap anywhere also opens the envelope */
+  document.addEventListener('click', function (e) { var v = document.getElementById('envelope'); if (!v.contains(e.target) && !e.target.closest('button') && !v.classList.contains('is-open')) v.click(); }, { once: true });
   function done() { ev.forEach(function (n) { document.removeEventListener(n, first, true); }); }
   ev.forEach(function (n) { document.addEventListener(n, first, true); });
-  a.addEventListener('playing', function () { done(); show(); });
+  a.addEventListener('playing', function () { done(); b.hidden = false; show(); });
   a.addEventListener('pause', show);
   b.addEventListener('click', function () { if (a.paused) { wanted = true; play(); } else { wanted = false; a.pause(); } });
   document.addEventListener('visibilitychange', function () { if (document.hidden) a.pause(); else if (wanted && a.currentTime > 0) play(); });
   play();
+  a.addEventListener('canplaythrough', function () { if (wanted && a.paused && !a.currentTime) play(); }, { once: true });
+  window.addEventListener('pageshow', function () { if (wanted && a.paused) play(); });
 })();
 </script>
 </body>
